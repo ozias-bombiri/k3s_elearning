@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: moodle-config
+  namespace: moodle
+data:
+  MOODLE_DATABASE_TYPE: mariadb
+  MOODLE_DATABASE_HOST: mariadb
+  MOODLE_DATABASE_NAME: moodle

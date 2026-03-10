@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moodle
+  namespace: moodle
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: moodle
+  template:
+    metadata:
+      labels:
+        app: moodle
+    spec:
+      containers:
+      - name: moodle
+        image: docker.io/bitnamilegacy/moodle:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: MOODLE_DATABASE_HOST
+          value: mariadb.moodle.svc.cluster.local
+        - name: MOODLE_DATABASE_NAME
+          value: bitnami_moodle
+        - name: MOODLE_DATABASE_USER
+          valueFrom:
+            secretKeyRef:
+              name: mariadb-secret
+              key: mariadb-user
+        - name: MOODLE_DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mariadb-secret
+              key: mariadb-password
+        volumeMounts:
+        - name: moodledata
+          mountPath: /bitnami/moodle
+      volumes:
+      - name: moodledata
+        persistentVolumeClaim:
+          claimName: moodledata-pvc
